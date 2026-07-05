@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Randomness Project</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f4f8;
+            margin: 0;
+        }
+        .container {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 300px;
+        }
+        h1 {
+            color: #333;
+            margin-top: 0;
+        }
+        #word-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #007bff;
+            margin: 30px 0;
+            min-height: 48px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .status {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 15px;
+            min-height: 1.2em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Random Word</h1>
+    <div id="word-display">...</div>
+    <button onclick="generateRandomWord()">Pick & Speak</button>
+    <div id="status-display" class="status"></div>
+</div>
+
+<script>
+    const wordsArray = [
+        "Nebula", "Quantum", "Velocity", "Paradox", 
+        "Entropy", "Catalyst", "Zenith", "Echo"
+    ];
+
+    function generateRandomWord() {
+        // 1. Pick the random word
+        const randomIndex = Math.floor(Math.random() * wordsArray.length);
+        const selectedWord = wordsArray[randomIndex];
+
+        // 2. Display the word
+        document.getElementById("word-display").innerText = selectedWord;
+
+        // 3. Speak the word
+        speakWord(selectedWord);
+    }
+
+    function speakWord(word) {
+        // Check if the browser supports the Web Speech API
+        if ('speechSynthesis' in window) {
+            
+            // Cancel any current speech so it doesn't overlap if you click too fast
+            window.speechSynthesis.cancel();
+
+            // Create a new "utterance" (the thing to be spoken)
+            const utterance = new SpeechSynthesisUtterance(word);
+
+            // --- MORE RANDOMNESS! ---
+            
+            // Randomize Pitch: between 0.1 (very low) and 2.0 (very high)
+            const randomPitch = (Math.random() * 1.9) + 0.1;
+            utterance.pitch = randomPitch;
+
+            // Randomize Rate (Speed): between 0.5 (slow) and 1.5 (fast)
+            const randomRate = (Math.random() * 1.0) + 0.5;
+            utterance.rate = randomRate;
+
+            // Display the random speech settings in the UI
+            document.getElementById("status-display").innerText = 
+                `Pitch: ${randomPitch.toFixed(2)} | Speed: ${randomRate.toFixed(2)}`;
+
+            // Tell the browser to speak
+            window.speechSynthesis.speak(utterance);
+            
+        } else {
+            document.getElementById("status-display").innerText = 
+                "Speech synthesis is not supported in this browser.";
+        }
+    }
+</script>
+
+</body>
+</html>

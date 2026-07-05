@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Randomness Project</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f4f8;
+            margin: 0;
+        }
+        .container {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 300px;
+        }
+        h1 {
+            color: #333;
+            margin-top: 0;
+        }
+        #word-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #007bff;
+            margin: 30px 0;
+            min-height: 48px; /* Keeps the UI from jumping before a word is picked */
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Random Word</h1>
+    <div id="word-display">...</div>
+    <button onclick="generateRandomWord()">Pick a Word</button>
+</div>
+
+<script>
+    // 1. Define the array of words
+    const wordsArray = [
+        "Nebula", "Quantum", "Velocity", "Paradox", 
+        "Entropy", "Catalyst", "Zenith", "Echo"
+    ];
+
+    function generateRandomWord() {
+        // 2. Generate a random decimal between 0 (inclusive) and 1 (exclusive)
+        const randomDecimal = Math.random();
+
+        // 3. Multiply by the array length to scale the number up
+        const scaledNumber = randomDecimal * wordsArray.length;
+
+        // 4. Round down to the nearest whole number to get a valid array index
+        const randomIndex = Math.floor(scaledNumber);
+
+        // 5. Use the random index to select a word from the array
+        const selectedWord = wordsArray[randomIndex];
+
+        // 6. Display the word in the HTML
+        document.getElementById("word-display").innerText = selectedWord;
+    }
+</script>
+
+</body>
+</html>

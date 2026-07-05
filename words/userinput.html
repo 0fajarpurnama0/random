@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Randomness Project</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f4f8;
+            margin: 0;
+        }
+        .container {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 380px;
+        }
+        h1 {
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        #word-display {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #007bff;
+            margin: 20px 0;
+            min-height: 52px;
+        }
+        
+        /* Grid layout for our inputs */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        label {
+            font-size: 0.85rem;
+            color: #555;
+            font-weight: bold;
+        }
+        input[type="number"] {
+            padding: 8px;
+            font-size: 0.95rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            flex: 1;
+        }
+        button:hover { background-color: #0056b3; }
+
+        #toggle-btn { background-color: #28a745; }
+        #toggle-btn:hover { background-color: #218838; }
+        #toggle-btn.stop-mode { background-color: #dc3545; }
+        #toggle-btn.stop-mode:hover { background-color: #c82333; }
+
+        .status {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 20px;
+            min-height: 1.2em;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Random Word</h1>
+    <div id="word-display">...</div>
+    
+    <div class="settings-grid">
+        <div class="input-group">
+            <label for="interval-input">Interval (s)</label>
+            <input type="number" id="interval-input" value="0" min="0" step="0.5" placeholder="0 = Rand">
+        </div>
+        <div class="input-group">
+            <label for="pitch-input">Pitch</label>
+            <input type="number" id="pitch-input" value="0" min="0" max="2" step="0.1" placeholder="0 = Rand">
+        </div>
+        <div class="input-group">
+            <label for="speed-input">Speed</label>
+            <input type="number" id="speed-input" value="0" min="0" max="2" step="0.1" placeholder="0 = Rand">
+        </div>
+    </div>
+
+    <div class="controls">
+        <button onclick="generateRandomWord()">Pick Once</button>
+        <button id="toggle-btn" onclick="toggleLoop()">Start Loop</button>
+    </div>
+
+    <div id="status-display" class="status">Waiting to start...</div>
+</div>
+
+<script>
+    const wordsArray = [
+        "Nebula", "Quantum", "Velocity", "Paradox", 
+        "Entropy", "Catalyst", "Zenith", "Echo",
+        "Oblivion", "Mirage", "Supernova", "Cipher"
+    ];
+
+    let loopTimeoutId = null;
+    let isLooping = false;
+
+    // Helper function: Returns input value OR a random number if input is 0/empty
+    function getSettingValue(inputId, randomMin, randomMax) {
+        const inputVal = parseFloat(document.getElementById(inputId).value);
+        
+        if (isNaN(inputVal) || inputVal === 0) {
+            // Generate a random number within the given range
+            return (Math.random() * (randomMax - randomMin)) + randomMin;
+        }
+        return inputVal;
+    }
+
+    function generateRandomWord() {
+        const randomIndex = Math.floor(Math.random() * wordsArray.length);
+        const selectedWord = wordsArray[randomIndex];
+
+        document.getElementById("word-display").innerText = selectedWord;
+        speakWord(selectedWord);
+    }
+
+    function speakWord(word) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(word);
+            
+            // Grab settings: Use input OR fallback to random range
+            const pitch = getSettingValue("pitch-input", 0.1, 2.0);
+            const rate = getSettingValue("speed-input", 0.5, 1.5);
+            
+            utterance.pitch = pitch;
+            utterance.rate = rate;
+
+            // Only update the status display with pitch and rate, not interval
+            document.getElementById("status-display").innerHTML = 
+                `<strong>Pitch:</strong> ${pitch.toFixed(2)} <br> <strong>Speed:</strong> ${rate.toFixed(2)}`;
+
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    // This is our new recursive loop function
+    function runLoopStep() {
+        if (!isLooping) return; // Failsafe to stop execution
+
+        generateRandomWord();
+
+        // Calculate the interval for the NEXT word
+        const intervalSec = getSettingValue("interval-input", 0.5, 3.0); 
+        const intervalMs = intervalSec * 1000;
+
+        // Append the current interval to the status display
+        const currentStatus = document.getElementById("status-display").innerHTML;
+        document.getElementById("status-display").innerHTML = 
+            `${currentStatus} <br> <strong>Next in:</strong> ${intervalSec.toFixed(2)}s`;
+
+        // Queue up the next execution
+        loopTimeoutId = setTimeout(runLoopStep, intervalMs);
+    }
+
+    function toggleLoop() {
+        const toggleBtn = document.getElementById("toggle-btn");
+
+        if (isLooping) {
+            // STOP THE LOOP
+            isLooping = false;
+            clearTimeout(loopTimeoutId);
+            
+            toggleBtn.innerText = "Start Loop";
+            toggleBtn.classList.remove("stop-mode");
+            
+            window.speechSynthesis.cancel();
+            document.getElementById("status-display").innerHTML = "Loop stopped.";
+        } else {
+            // START THE LOOP
+            isLooping = true;
+            
+            toggleBtn.innerText = "Stop Loop";
+            toggleBtn.classList.add("stop-mode");
+
+            // Kick off the first iteration
+            runLoopStep();
+        }
+    }
+</script>
+
+</body>
+</html>

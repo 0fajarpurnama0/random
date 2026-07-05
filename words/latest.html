@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Randomness Project</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+        h1 {
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        #word-display {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #007bff;
+            margin: 20px 0;
+            min-height: 52px;
+        }
+        
+        .settings-container {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        /* Top Selectors (Voice and Mode) */
+        .top-selectors {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        .selector-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        select {
+            padding: 8px;
+            font-size: 0.9rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 65%;
+            cursor: pointer;
+        }
+
+        .settings-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .setting-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        label {
+            font-size: 0.9rem;
+            color: #444;
+            font-weight: bold;
+            width: 110px;
+        }
+        .min-max-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+        .min-max-row span {
+            font-size: 0.8rem;
+            color: #888;
+        }
+        input[type="number"] {
+            padding: 6px;
+            font-size: 0.9rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .array-editor-container {
+            margin-top: 25px;
+            text-align: left;
+            border-top: 2px dashed #ddd;
+            padding-top: 20px;
+        }
+        .array-editor-container label {
+            display: block;
+            margin-bottom: 8px;
+            width: 100%;
+        }
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            resize: vertical;
+            min-height: 80px;
+        }
+        #array-status {
+            font-size: 0.8rem;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+        .valid { color: #28a745; }
+        .invalid { color: #dc3545; }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            flex: 1;
+        }
+        button:hover { background-color: #0056b3; }
+
+        #toggle-btn { background-color: #28a745; }
+        #toggle-btn:hover { background-color: #218838; }
+        #toggle-btn.stop-mode { background-color: #dc3545; }
+        #toggle-btn.stop-mode:hover { background-color: #c82333; }
+
+        .status {
+            font-size: 0.85rem;
+            color: #555;
+            margin-top: 20px;
+            min-height: 1.2em;
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 6px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Random Word</h1>
+    <div id="word-display">...</div>
+    
+    <div class="settings-container">
+        
+        <div class="top-selectors">
+            <div class="selector-group">
+                <label for="mode-select">Playback Mode</label>
+                <select id="mode-select" onchange="resetModes()">
+                    <option value="true-random">True Random</option>
+                    <option value="no-repeat">No-Repeat Random</option>
+                    <option value="sequential">Sequential (In Order)</option>
+                </select>
+            </div>
+            
+            <div class="selector-group">
+                <label for="voice-select">Voice</label>
+                <select id="voice-select">
+                    <option value="random">Random Voice</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="settings-grid">
+            <div class="setting-group">
+                <label>Interval (s)</label>
+                <div class="min-max-row">
+                    <input type="number" id="interval-min" value="0.5" min="0.1" step="0.5">
+                    <span>to</span>
+                    <input type="number" id="interval-max" value="3.0" min="0.1" step="0.5">
+                </div>
+            </div>
+            <div class="setting-group">
+                <label>Pitch</label>
+                <div class="min-max-row">
+                    <input type="number" id="pitch-min" value="0.1" min="0" max="2" step="0.1">
+                    <span>to</span>
+                    <input type="number" id="pitch-max" value="2.0" min="0" max="2" step="0.1">
+                </div>
+            </div>
+            <div class="setting-group">
+                <label>Speed</label>
+                <div class="min-max-row">
+                    <input type="number" id="speed-min" value="0.5" min="0.1" max="3" step="0.1">
+                    <span>to</span>
+                    <input type="number" id="speed-max" value="1.5" min="0.1" max="3" step="0.1">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="array-editor-container">
+        <label for="array-input">Word Dictionary (JSON Array format):</label>
+        <textarea id="array-input" oninput="updateDictionary()"></textarea>
+        <div id="array-status" class="valid">✅ Valid Format</div>
+    </div>
+
+    <div class="controls">
+        <button onclick="generateRandomWord()">Pick Once</button>
+        <button id="toggle-btn" onclick="toggleLoop()">Start Loop</button>
+    </div>
+
+    <div id="status-display" class="status">Waiting to start...</div>
+</div>
+
+<script>
+    let wordsArray = ["punch", "kick", "headbutt", "grab", "push", "pull", "tackle", "jab", "cross", "low kick", "elbow", "slice", "high kick"];
+    
+    /*
+    [
+        "Nebula", "Quantum", "Velocity", "Paradox", 
+        "Entropy", "Catalyst", "Zenith", "Echo",
+        "Oblivion", "Mirage", "Supernova", "Cipher"
+    ];
+    */
+
+    /*
+    [
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+        11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+        21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
+        31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
+        41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
+        51, 52, 53, 54, 55, 56, 57, 58, 59, 60,
+        61, 62, 63, 64, 65, 66, 67, 68, 69, 70,
+        71, 72, 73, 74, 75, 76, 77, 78, 79, 80,
+        81, 82, 83, 84, 85, 86, 87, 88, 89, 90,
+        91, 92, 93, 94, 95, 96, 97, 98, 99, 100
+    ]
+    */
+
+    let loopTimeoutId = null;
+    let isLooping = false;
+    let availableVoices = [];
+
+    // --- NEW: State variables for our new modes ---
+    let sequentialIndex = 0; 
+    let shuffleBag = [];     
+
+    document.getElementById("array-input").value = JSON.stringify(wordsArray, null, 2);
+
+    function updateDictionary() {
+        const inputElement = document.getElementById("array-input");
+        const statusElement = document.getElementById("array-status");
+        
+        try {
+            const parsedArray = JSON.parse(inputElement.value);
+            if (Array.isArray(parsedArray) && parsedArray.length > 0) {
+                wordsArray = parsedArray;
+                statusElement.innerText = "✅ Valid Format - Dictionary Updated";
+                statusElement.className = "valid";
+                resetModes(); // Reset tracking if the dictionary changes!
+            } else {
+                throw new Error("Not an array");
+            }
+        } catch (error) {
+            statusElement.innerText = "❌ Invalid JSON Array. Use double quotes [\"Word\"]";
+            statusElement.className = "invalid";
+        }
+    }
+
+    // Helper: Resets the state of our modes if you switch modes or edit the dictionary
+    function resetModes() {
+        sequentialIndex = 0;
+        shuffleBag = [];
+    }
+
+    function populateVoices() {
+        availableVoices = window.speechSynthesis.getVoices();
+        const voiceSelect = document.getElementById("voice-select");
+        voiceSelect.innerHTML = '<option value="random">Random Voice</option>';
+        availableVoices.forEach((voice, index) => {
+            const option = document.createElement("option");
+            option.value = index; 
+            option.textContent = `${voice.name} (${voice.lang})`;
+            voiceSelect.appendChild(option);
+        });
+    }
+
+    populateVoices();
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function getRandomInRange(minId, maxId, fallbackMin, fallbackMax) {
+        let minVal = parseFloat(document.getElementById(minId).value);
+        let maxVal = parseFloat(document.getElementById(maxId).value);
+        if (isNaN(minVal)) minVal = fallbackMin;
+        if (isNaN(maxVal)) maxVal = fallbackMax;
+        if (minVal > maxVal) [minVal, maxVal] = [maxVal, minVal]; // Quick swap
+        if (minVal === maxVal) return minVal;
+        return (Math.random() * (maxVal - minVal)) + minVal;
+    }
+
+    // --- NEW: Centralized logic to pick the next word based on mode ---
+    function getNextWord() {
+        const mode = document.getElementById("mode-select").value;
+
+        if (mode === "sequential") {
+            // SEQUENTIAL LOGIC
+            if (sequentialIndex >= wordsArray.length) {
+                sequentialIndex = 0; // Loop back to the start
+            }
+            const word = wordsArray[sequentialIndex];
+            sequentialIndex++;
+            return word;
+
+        } else if (mode === "no-repeat") {
+            // NO-REPEAT RANDOM LOGIC (Bag Randomness)
+            if (shuffleBag.length === 0) {
+                // If the bag is empty, fill it with a copy of our dictionary
+                shuffleBag = [...wordsArray];
+                
+                // Shuffle the bag using the Fisher-Yates algorithm
+                for (let i = shuffleBag.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    // Swap elements
+                    [shuffleBag[i], shuffleBag[j]] = [shuffleBag[j], shuffleBag[i]];
+                }
+            }
+            // Pop the last word out of our shuffled bag and return it
+            return shuffleBag.pop();
+
+        } else {
+            // TRUE RANDOM LOGIC
+            const randomIndex = Math.floor(Math.random() * wordsArray.length);
+            return wordsArray[randomIndex];
+        }
+    }
+
+    function generateRandomWord() {
+        const selectedWord = getNextWord(); // Ask our new function for the word!
+
+        document.getElementById("word-display").innerText = selectedWord;
+        speakWord(selectedWord);
+    }
+
+    function speakWord(word) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(word);
+            
+            const pitch = getRandomInRange("pitch-min", "pitch-max", 0.1, 2.0);
+            const rate = getRandomInRange("speed-min", "speed-max", 0.5, 1.5);
+            utterance.pitch = pitch;
+            utterance.rate = rate;
+
+            const selectedVoiceValue = document.getElementById("voice-select").value;
+            let currentVoiceName = "Default Browser Voice";
+
+            if (availableVoices.length > 0) {
+                if (selectedVoiceValue === "random") {
+                    const randomVoiceIndex = Math.floor(Math.random() * availableVoices.length);
+                    utterance.voice = availableVoices[randomVoiceIndex];
+                    currentVoiceName = availableVoices[randomVoiceIndex].name;
+                } else {
+                    utterance.voice = availableVoices[selectedVoiceValue];
+                    currentVoiceName = availableVoices[selectedVoiceValue].name;
+                }
+            }
+
+            // Added current mode to the display so it's clear what's happening
+            const modeText = document.getElementById("mode-select").options[document.getElementById("mode-select").selectedIndex].text;
+            
+            document.getElementById("status-display").innerHTML = 
+                `<strong>Mode:</strong> ${modeText} <br>
+                 <strong>Voice:</strong> ${currentVoiceName} <br> 
+                 <strong>Pitch:</strong> ${pitch.toFixed(2)} | <strong>Speed:</strong> ${rate.toFixed(2)}`;
+
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    function runLoopStep() {
+        if (!isLooping) return;
+        generateRandomWord();
+        const intervalSec = getRandomInRange("interval-min", "interval-max", 0.5, 3.0); 
+        const intervalMs = intervalSec * 1000;
+        const currentStatus = document.getElementById("status-display").innerHTML;
+        document.getElementById("status-display").innerHTML = 
+            `${currentStatus} <br> <strong>Next word in:</strong> ${intervalSec.toFixed(2)}s`;
+        loopTimeoutId = setTimeout(runLoopStep, intervalMs);
+    }
+
+    function toggleLoop() {
+        const toggleBtn = document.getElementById("toggle-btn");
+        if (isLooping) {
+            isLooping = false;
+            clearTimeout(loopTimeoutId);
+            toggleBtn.innerText = "Start Loop";
+            toggleBtn.classList.remove("stop-mode");
+            window.speechSynthesis.cancel();
+            document.getElementById("status-display").innerHTML = "Loop stopped.";
+        } else {
+            isLooping = true;
+            toggleBtn.innerText = "Stop Loop";
+            toggleBtn.classList.add("stop-mode");
+            runLoopStep();
+        }
+    }
+</script>
+
+</body>
+</html>
